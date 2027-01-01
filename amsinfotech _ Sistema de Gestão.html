@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Sistema de gestao ficticio amsinfotech com contas a pagar e receber, CRM, cadastro de curriculos com anexo, fornecedores e clientes, com graficos interativos e animados em fundo preto.">
+<title>amsinfotech | Sistema de Gestão</title>
+<link rel="icon" href="data:,">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#000000;--fg:#ffffff;--mut:#b3b3b3;--line:#ffffff;--soft:#141414;color-scheme:dark}
+:root[data-theme="light"]{--bg:#ffffff;--fg:#000000;--mut:#555555;--line:#000000;--soft:#f2f2f2;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 24px;border-bottom:3px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:250px;max-width:60vw;height:auto;color:var(--fg)}
+.brand .sq{stroke-dasharray:240;stroke-dashoffset:240;animation:desenha 1.6s ease forwards}
+.brand .sq2{stroke-dasharray:80;stroke-dashoffset:80;animation:desenha 1.2s .5s ease forwards}
+.brand .txt{opacity:0;animation:surge .8s .9s ease forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+@keyframes surge{to{opacity:1}}
+header small{color:var(--mut);display:block;margin-top:4px}
+nav{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav button{flex:1 1 auto;background:none;border:0;border-right:1px solid var(--line);padding:12px 14px;font-size:14px;cursor:pointer;color:var(--fg);transition:background .2s,color .2s}
+nav button:last-child{border-right:0}
+nav button:hover{background:var(--soft)}
+nav button.on{background:var(--fg);color:var(--bg);font-weight:bold}
+main{padding:22px 24px;max-width:1240px;margin:0 auto}
+section{display:none;animation:fade .5s ease}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:18px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid var(--line);padding-bottom:6px;margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{border:2px solid var(--line);padding:16px;transition:transform .25s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.kpi strong{display:block;font-size:24px;margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.card{border:2px solid var(--line);padding:16px;background:var(--bg)}
+.card h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.chart{position:relative;height:300px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+input,select{padding:9px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:14px;min-width:0}
+input[type=file]{padding:7px;color:var(--fg)}
+.btn{padding:9px 14px;border:2px solid var(--line);background:var(--fg);color:var(--bg);cursor:pointer;font-size:14px;font-weight:bold;transition:transform .15s}
+.btn:hover{transform:scale(1.03)}
+.btn.alt{background:var(--bg);color:var(--fg)}
+.btn.small{padding:4px 8px;font-size:12px}
+a.lnk{color:var(--fg);border-bottom:1px solid var(--fg);text-decoration:none;font-size:13px}
+a.lnk:hover{background:var(--fg);color:var(--bg)}
+.tbl{overflow-x:auto;border:2px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--fg);color:var(--bg);text-transform:uppercase;font-size:12px;letter-spacing:1px}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:var(--soft)}
+.tag{display:inline-block;border:1px solid var(--line);padding:2px 8px;font-size:12px}
+.tag.fill{background:var(--fg);color:var(--bg)}
+form.novo{display:none;flex-wrap:wrap;gap:10px;border:2px dashed var(--line);padding:14px;margin-bottom:14px}
+form.novo.on{display:flex;animation:fade .3s ease}
+form.novo input,form.novo select{flex:1 1 160px}
+.totais{margin-top:10px;font-size:14px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px;border-top:1px solid var(--line);margin-top:30px}
+@media (max-width:600px){main{padding:16px}.brand svg{max-width:80vw}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 330 70" aria-label="Logomarca amsinfotech" role="img">
+      <rect class="sq" x="3" y="3" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path class="sq2" d="M17 52 L35 18 L53 52" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="35" cy="42" r="4.5" fill="currentColor"/>
+      <text class="txt" x="84" y="46" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="34" letter-spacing="1" fill="currentColor">amsinfotech</text>
+    </svg>
+    <div></div>
+  </div>
+  <div>
+    <small>Sistema de Gestão Empresarial · dados fictícios</small>
+    <button class="btn alt" onclick="toggleTema()" style="margin-top:8px">Alternar tema</button>
+  </div>
+</header>
+
+<nav id="menu">
+  <button class="on" data-s="dash">Painel</button>
+  <button data-s="rec">Contas a Receber</button>
+  <button data-s="pag">Contas a Pagar</button>
+  <button data-s="crm">CRM</button>
+  <button data-s="cur">Currículos</button>
+  <button data-s="forn">Fornecedores</button>
+  <button data-s="cli">Clientes</button>
+</nav>
+
+<main>
+
+<section id="dash" class="on">
+  <h2>Painel geral</h2>
+  <div class="kpis">
+    <div class="kpi"><span>A receber</span><strong id="k-rec">R$ 0</strong></div>
+    <div class="kpi"><span>A pagar</span><strong id="k-pag">R$ 0</strong></div>
+    <div class="kpi"><span>Saldo previsto</span><strong id="k-saldo">R$ 0</strong></div>
+    <div class="kpi"><span>Oportunidades CRM</span><strong id="k-crm">0</strong></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Receber x Pagar por mês</h3><div class="chart"><canvas id="cBarra"></canvas></div></div>
+    <div class="card"><h3>Fluxo de caixa acumulado</h3><div class="chart"><canvas id="cLinha"></canvas></div></div>
+    <div class="card"><h3>Pipeline do CRM</h3><div class="chart"><canvas id="cPizza"></canvas></div></div>
+    <div class="card"><h3>Clientes por cidade</h3><div class="chart"><canvas id="cCidade"></canvas></div></div>
+  </div>
+</section>
+
+<section id="rec">
+  <h2>Contas a receber</h2>
+  <div class="toolbar">
+    <input id="b-rec" placeholder="Buscar cliente..." oninput="render('rec')">
+    <select id="f-rec" onchange="render('rec')"><option value="">Todos os status</option><option>Aberto</option><option>Recebido</option><option>Atrasado</option></select>
+    <button class="btn" onclick="formToggle('rec')">+ Novo lançamento</button>
+  </div>
+  <form class="novo" id="form-rec" onsubmit="salvar(event,'rec')">
+    <input name="cliente" placeholder="Cliente" required>
+    <input name="descricao" placeholder="Descrição" required>
+    <input name="vencimento" type="date" required>
+    <input name="valor" type="number" step="0.01" placeholder="Valor" required>
+    <select name="status"><option>Aberto</option><option>Recebido</option><option>Atrasado</option></select>
+    <button class="btn">Salvar</button>
+  </form>
+  <div class="tbl"><table><thead><tr><th>Cliente</th><th>Descrição</th><th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="t-rec"></tbody></table></div>
+  <div class="totais" id="tot-rec"></div>
+</section>
+
+<section id="pag">
+  <h2>Contas a pagar</h2>
+  <div class="toolbar">
+    <input id="b-pag" placeholder="Buscar fornecedor..." oninput="render('pag')">
+    <select id="f-pag" onchange="render('pag')"><option value="">Todos os status</option><option>Aberto</option><option>Pago</option><option>Atrasado</option></select>
+    <button class="btn" onclick="formToggle('pag')">+ Novo lançamento</button>
+  </div>
+  <form class="novo" id="form-pag" onsubmit="salvar(event,'pag')">
+    <input name="fornecedor" placeholder="Fornecedor" required>
+    <input name="descricao" placeholder="Descrição" required>
+    <input name="vencimento" type="date" required>
+    <input name="valor" type="number" step="0.01" placeholder="Valor" required>
+    <select name="status"><option>Aberto</option><option>Pago</option><option>Atrasado</option></select>
+    <button class="btn">Salvar</button>
+  </form>
+  <div class="tbl"><table><thead><tr><th>Fornecedor</th><th>Descrição</th><th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="t-pag"></tbody></table></div>
+  <div class="totais" id="tot-pag"></div>
+</section>
+
+<section id="crm">
+  <h2>CRM · Oportunidades</h2>
+  <div class="toolbar">
+    <input id="b-crm" placeholder="Buscar empresa..." oninput="render('crm')">
+    <select id="f-crm" onchange="render('crm')"><option value="">Todas as etapas</option><option>Prospecção</option><option>Proposta</option><option>Negociação</option><option>Fechado</option></select>
+    <button class="btn" onclick="formToggle('crm')">+ Nova oportunidade</button>
+  </div>
+  <form class="novo" id="form-crm" onsubmit="salvar(event,'crm')">
+    <input name="empresa" placeholder="Empresa" required>
+    <input name="contato" placeholder="Contato" required>
+    <select name="etapa"><option>Prospecção</option><option>Proposta</option><option>Negociação</option><option>Fechado</option></select>
+    <input name="valor" type="number" step="0.01" placeholder="Valor estimado" required>
+    <input name="responsavel" placeholder="Responsável" required>
+    <button class="btn">Salvar</button>
+  </form>
+  <div class="tbl"><table><thead><tr><th>Empresa</th><th>Contato</th><th>Etapa</th><th>Valor</th><th>Responsável</th><th></th></tr></thead><tbody id="t-crm"></tbody></table></div>
+</section>
+
+<section id="cur">
+  <h2>Cadastro de currículos</h2>
+  <div class="toolbar">
+    <input id="b-cur" placeholder="Buscar nome, cargo ou e-mail..." oninput="render('cur')">
+    <select id="f-cur" onchange="render('cur')"><option value="">Todas as situações</option><option>Novo</option><option>Em análise</option><option>Entrevista</option><option>Contratado</option></select>
+    <button class="btn" onclick="formToggle('cur')">+ Novo currículo</button>
+  </div>
+  <form class="novo" id="form-cur" onsubmit="salvar(event,'cur')">
+    <input name="nome" placeholder="Nome completo" required>
+    <input name="cargo" placeholder="Cargo pretendido" required>
+    <input name="telefone" placeholder="Telefone / WhatsApp" required>
+    <input name="email" type="email" placeholder="E-mail" required>
+    <input name="experiencia" type="number" min="0" placeholder="Anos de experiência" required>
+    <input name="cidade" placeholder="Cidade" required>
+    <select name="situacao"><option>Novo</option><option>Em análise</option><option>Entrevista</option><option>Contratado</option></select>
+    <input name="anexo" type="file" accept=".pdf,.doc,.docx" title="Anexar currículo (PDF ou Word)">
+    <button class="btn">Salvar</button>
+  </form>
+  <div class="tbl"><table><thead><tr><th>Nome</th><th>Cargo</th><th>Telefone</th><th>E-mail</th><th>Experiência</th><th>Cidade</th><th>Situação</th><th>Currículo</th><th></th></tr></thead><tbody id="t-cur"></tbody></table></div>
+</section>
+
+<section id="forn">
+  <h2>Fornecedores</h2>
+  <div class="toolbar">
+    <input id="b-forn" placeholder="Buscar fornecedor..." oninput="render('forn')">
+    <button class="btn" onclick="formToggle('forn')">+ Novo fornecedor</button>
+  </div>
+  <form class="novo" id="form-forn" onsubmit="salvar(event,'forn')">
+    <input name="nome" placeholder="Razão social" required>
+    <input name="categoria" placeholder="Categoria" required>
+    <input name="telefone" placeholder="Telefone" required>
+    <input name="cidade" placeholder="Cidade" required>
+    <button class="btn">Salvar</button>
+  </form>
+  <div class="tbl"><table><thead><tr><th>Fornecedor</th><th>Categoria</th><th>Telefone</th><th>Cidade</th><th></th></tr></thead><tbody id="t-forn"></tbody></table></div>
+</section>
+
+<section id="cli">
+  <h2>Clientes</h2>
+  <div class="toolbar">
+    <input id="b-cli" placeholder="Buscar cliente..." oninput="render('cli')">
+    <select id="f-cli" onchange="render('cli')"><option value="">Todos os tipos</option><option>Pessoa física</option><option>Pessoa jurídica</option></select>
+    <button class="btn" onclick="formToggle('cli')">+ Novo cliente</button>
+  </div>
+  <form class="novo" id="form-cli" onsubmit="salvar(event,'cli')">
+    <input name="nome" placeholder="Nome / Razão social" required>
+    <select name="tipo"><option>Pessoa física</option><option>Pessoa jurídica</option></select>
+    <input name="email" type="email" placeholder="E-mail" required>
+    <input name="telefone" placeholder="Telefone" required>
+    <input name="cidade" placeholder="Cidade" required>
+    <button class="btn">Salvar</button>
+  </form>
+  <div class="tbl"><table><thead><tr><th>Nome</th><th>Tipo</th><th>E-mail</th><th>Telefone</th><th>Cidade</th><th></th></tr></thead><tbody id="t-cli"></tbody></table></div>
+</section>
+
+</main>
+<footer>amsinfotech · Dados fictícios para demonstração · 2027</footer>
+
+<script>
+const db = {
+  rec: [
+    {cliente:"Mercado Aurora Ltda",descricao:"Venda de lote 101",vencimento:"2027-01-15",valor:12500,status:"Recebido"},
+    {cliente:"Padaria Sol Nascente",descricao:"Contrato mensal",vencimento:"2027-02-05",valor:4800,status:"Aberto"},
+    {cliente:"Clínica Vita",descricao:"Serviço de manutenção",vencimento:"2027-02-20",valor:7300,status:"Aberto"},
+    {cliente:"Transportes Rota Norte",descricao:"Licença de software",vencimento:"2027-03-10",valor:18900,status:"Aberto"},
+    {cliente:"Escola Horizonte",descricao:"Implantação de sistema",vencimento:"2026-12-28",valor:9600,status:"Atrasado"},
+    {cliente:"Loja Vento Forte",descricao:"Consultoria",vencimento:"2027-04-08",valor:3200,status:"Aberto"}
+  ],
+  pag: [
+    {fornecedor:"Energia Cidade S/A",descricao:"Conta de energia",vencimento:"2027-01-10",valor:2150,status:"Pago"},
+    {fornecedor:"Papelaria Central",descricao:"Material de escritório",vencimento:"2027-01-25",valor:890,status:"Aberto"},
+    {fornecedor:"Cloud Servidores",descricao:"Hospedagem anual",vencimento:"2027-02-01",valor:5400,status:"Aberto"},
+    {fornecedor:"Contabilidade Prime",descricao:"Honorários mensais",vencimento:"2027-02-15",valor:3600,status:"Aberto"},
+    {fornecedor:"Internet Delta",descricao:"Plano empresarial",vencimento:"2026-12-20",valor:799,status:"Atrasado"},
+    {fornecedor:"Limpeza Brilho",descricao:"Serviço mensal",vencimento:"2027-03-05",valor:1450,status:"Aberto"}
+  ],
+  crm: [
+    {empresa:"Grupo Alvorada",contato:"Marina Lopes",etapa:"Negociação",valor:45000,responsavel:"Carlos"},
+    {empresa:"Indústria Nova Era",contato:"Ricardo Paz",etapa:"Proposta",valor:28000,responsavel:"Ana"},
+    {empresa:"Farmácia Bem Viver",contato:"Juliana Dias",etapa:"Prospecção",valor:9500,responsavel:"Carlos"},
+    {empresa:"Construtora Monte Azul",contato:"Pedro Alves",etapa:"Fechado",valor:62000,responsavel:"Ana"},
+    {empresa:"Rede Sabor Mais",contato:"Beatriz Costa",etapa:"Proposta",valor:17500,responsavel:"Rafael"}
+  ],
+  cur: [
+    {nome:"Fernanda Souza",cargo:"Auxiliar administrativo",telefone:"(71) 99100-1001",email:"fernanda@email.com",experiencia:4,cidade:"Salvador",situacao:"Entrevista",anexoNome:"",anexoUrl:""},
+    {nome:"Lucas Menezes",cargo:"Analista financeiro",telefone:"(71) 99100-1002",email:"lucas@email.com",experiencia:6,cidade:"Lauro de Freitas",situacao:"Em análise",anexoNome:"",anexoUrl:""},
+    {nome:"Helena Ramos",cargo:"Vendedora",telefone:"(71) 99100-1003",email:"helena@email.com",experiencia:2,cidade:"Salvador",situacao:"Novo",anexoNome:"",anexoUrl:""},
+    {nome:"Thiago Gomes",cargo:"Desenvolvedor web",telefone:"(71) 99100-1004",email:"thiago@email.com",experiencia:3,cidade:"Camaçari",situacao:"Contratado",anexoNome:"",anexoUrl:""},
+    {nome:"Patrícia Lima",cargo:"Assistente de RH",telefone:"(71) 99100-1005",email:"patricia@email.com",experiencia:5,cidade:"Salvador",situacao:"Em análise",anexoNome:"",anexoUrl:""}
+  ],
+  forn: [
+    {nome:"Energia Cidade S/A",categoria:"Utilidades",telefone:"(71) 3000-1001",cidade:"Salvador"},
+    {nome:"Papelaria Central",categoria:"Material de escritório",telefone:"(71) 3000-1002",cidade:"Salvador"},
+    {nome:"Cloud Servidores",categoria:"TI",telefone:"(11) 3000-1003",cidade:"São Paulo"},
+    {nome:"Contabilidade Prime",categoria:"Serviços",telefone:"(71) 3000-1004",cidade:"Salvador"}
+  ],
+  cli: [
+    {nome:"Mercado Aurora Ltda",tipo:"Pessoa jurídica",email:"contato@aurora.com.br",telefone:"(71) 3111-2001",cidade:"Salvador"},
+    {nome:"Padaria Sol Nascente",tipo:"Pessoa jurídica",email:"sol@padaria.com.br",telefone:"(71) 3111-2002",cidade:"Feira de Santana"},
+    {nome:"Clínica Vita",tipo:"Pessoa jurídica",email:"adm@clinicavita.com.br",telefone:"(71) 3111-2003",cidade:"Salvador"},
+    {nome:"Marcos Oliveira",tipo:"Pessoa física",email:"marcos@email.com",telefone:"(75) 3111-2004",cidade:"Alagoinhas"}
+  ]
+};
+
+const etapaCor = {"Prospecção":"","Proposta":"","Negociação":"","Fechado":"fill"};
+const brl = v => "R$ " + Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtData = d => d ? d.split("-").reverse().join("/") : "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.querySelectorAll("#menu button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#menu button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.s));
+  if (b.dataset.s === "dash") animarPainel();
+});
+function toggleTema(){
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light";
+  animarPainel();
+}
+function formToggle(k){ document.getElementById("form-"+k).classList.toggle("on"); }
+
+const campos = {
+  rec:["cliente","descricao","vencimento","valor","status"],
+  pag:["fornecedor","descricao","vencimento","valor","status"],
+  crm:["empresa","contato","etapa","valor","responsavel"],
+  cur:["nome","cargo","telefone","email","experiencia","cidade","situacao"],
+  forn:["nome","categoria","telefone","cidade"],
+  cli:["nome","tipo","email","telefone","cidade"]
+};
+
+function salvar(e,k){
+  e.preventDefault();
+  const f = new FormData(e.target), obj = {};
+  campos[k].forEach(c => obj[c] = f.get(c));
+  if(obj.valor !== undefined) obj.valor = Number(obj.valor);
+  if(obj.experiencia !== undefined) obj.experiencia = Number(obj.experiencia);
+  if(k === "cur"){
+    const arq = f.get("anexo");
+    if(arq && arq.size){ obj.anexoNome = arq.name; obj.anexoUrl = URL.createObjectURL(arq); }
+    else { obj.anexoNome = ""; obj.anexoUrl = ""; }
+  }
+  db[k].push(obj);
+  e.target.reset(); e.target.classList.remove("on");
+  render(k); animarPainel();
+}
+function excluir(k,i){
+  if(!confirm("Excluir este registro?")) return;
+  db[k].splice(i,1); render(k); animarPainel();
+}
+function filtrar(k,lista){
+  const termo = (document.getElementById("b-"+k)?.value || "").toLowerCase();
+  const fil = document.getElementById("f-"+k)?.value || "";
+  return lista.map((r,i)=>({r,i})).filter(({r})=>{
+    const txt = Object.values(r).join(" ").toLowerCase();
+    const okT = !termo || txt.includes(termo);
+    const okF = !fil || r.status === fil || r.etapa === fil || r.situacao === fil || r.tipo === fil;
+    return okT && okF;
+  });
+}
+
+function render(k){
+  const linhas = filtrar(k, db[k]);
+  const tb = document.getElementById("t-"+k);
+  const bt = i => `<button class="btn alt small" onclick="excluir('${k}',${i})">Excluir</button>`;
+  if(k==="rec"){
+    tb.innerHTML = linhas.map(({r,i})=>`<tr><td>${esc(r.cliente)}</td><td>${esc(r.descricao)}</td><td>${fmtData(r.vencimento)}</td><td>${brl(r.valor)}</td><td><span class="tag ${r.status==='Recebido'?'fill':''}">${r.status}</span></td><td>${bt(i)}</td></tr>`).join("");
+    document.getElementById("tot-rec").textContent = `Total listado: ${brl(linhas.reduce((s,{r})=>s+r.valor,0))} (${linhas.length} registros)`;
+  }
+  if(k==="pag"){
+    tb.innerHTML = linhas.map(({r,i})=>`<tr><td>${esc(r.fornecedor)}</td><td>${esc(r.descricao)}</td><td>${fmtData(r.vencimento)}</td><td>${brl(r.valor)}</td><td><span class="tag ${r.status==='Pago'?'fill':''}">${r.status}</span></td><td>${bt(i)}</td></tr>`).join("");
+    document.getElementById("tot-pag").textContent = `Total listado: ${brl(linhas.reduce((s,{r})=>s+r.valor,0))} (${linhas.length} registros)`;
+  }
+  if(k==="crm") tb.innerHTML = linhas.map(({r,i})=>`<tr><td>${esc(r.empresa)}</td><td>${esc(r.contato)}</td><td><span class="tag ${etapaCor[r.etapa]}">${r.etapa}</span></td><td>${brl(r.valor)}</td><td>${esc(r.responsavel)}</td><td>${bt(i)}</td></tr>`).join("");
+  if(k==="cur") tb.innerHTML = linhas.map(({r,i})=>{
+    const anexo = r.anexoUrl ? `<a class="lnk" href="${r.anexoUrl}" download="${esc(r.anexoNome)}">Baixar ${esc(r.anexoNome)}</a>` : "—";
+    return `<tr><td>${esc(r.nome)}</td><td>${esc(r.cargo)}</td><td>${esc(r.telefone)}</td><td>${esc(r.email)}</td><td>${r.experiencia} anos</td><td>${esc(r.cidade)}</td><td><span class="tag">${r.situacao}</span></td><td>${anexo}</td><td>${bt(i)}</td></tr>`;
+  }).join("");
+  if(k==="forn") tb.innerHTML = linhas.map(({r,i})=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.categoria)}</td><td>${esc(r.telefone)}</td><td>${esc(r.cidade)}</td><td>${bt(i)}</td></tr>`).join("");
+  if(k==="cli") tb.innerHTML = linhas.map(({r,i})=>`<tr><td>${esc(r.nome)}</td><td>${r.tipo}</td><td>${esc(r.email)}</td><td>${esc(r.telefone)}</td><td>${esc(r.cidade)}</td><td>${bt(i)}</td></tr>`).join("");
+}
+
+const meses = ["Jan","Fev","Mar","Abr","Mai","Jun"];
+let charts = {};
+function somaMes(lista, campo){
+  const v = Array(6).fill(0);
+  lista.forEach(r=>{
+    const [ano,mes] = r[campo].split("-").map(Number);
+    if(ano===2027 && mes<=6) v[mes-1]+=r.valor;
+    if(ano===2026 && mes===12) v[0]+=r.valor;
+  });
+  return v;
+}
+function animarPainel(){
+  const totRec = db.rec.reduce((s,r)=>s+r.valor,0);
+  const totPag = db.pag.reduce((s,r)=>s+r.valor,0);
+  contar("k-rec", totRec, brl);
+  contar("k-pag", totPag, brl);
+  contar("k-saldo", totRec-totPag, brl);
+  contar("k-crm", db.crm.length, v=>String(Math.round(v)));
+
+  const rec = somaMes(db.rec,"vencimento"), pag = somaMes(db.pag,"vencimento");
+  let acc = 0; const fluxo = rec.map((v,i)=>{acc += v-pag[i]; return acc;});
+  const fg = getComputedStyle(document.documentElement).getPropertyValue("--fg").trim();
+  const mut = getComputedStyle(document.documentElement).getPropertyValue("--mut").trim();
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  Chart.defaults.color = fg;
+  Chart.defaults.font.family = "Arial";
+  Chart.defaults.borderColor = "rgba(128,128,128,.3)";
+
+  const cfg = (id, tipo, data, opts={}) => {
+    if(charts[id]) charts[id].destroy();
+    charts[id] = new Chart(document.getElementById(id), {type:tipo, data, options:Object.assign({
+      responsive:true, maintainAspectRatio:false,
+      animation:{duration:1400, easing:"easeOutQuart"},
+      plugins:{legend:{labels:{color:fg}}}
+    }, opts)});
+  };
+  const moeda = v => "R$ " + v.toLocaleString("pt-BR");
+
+  cfg("cBarra","bar",{labels:meses,datasets:[
+    {label:"A receber",data:rec,backgroundColor:fg},
+    {label:"A pagar",data:pag,backgroundColor:mut}
+  ]},{scales:{y:{beginAtZero:true,ticks:{color:fg,callback:moeda}}, x:{ticks:{color:fg}}}});
+
+  cfg("cLinha","line",{labels:meses,datasets:[{label:"Saldo acumulado",data:fluxo,borderColor:fg,backgroundColor:"rgba(128,128,128,.15)",fill:true,tension:.35,pointRadius:5,pointBackgroundColor:bg,pointBorderColor:fg,pointBorderWidth:2}]},
+    {scales:{y:{ticks:{color:fg,callback:moeda}}, x:{ticks:{color:fg}}}});
+
+  const etapas = ["Prospecção","Proposta","Negociação","Fechado"];
+  cfg("cPizza","doughnut",{labels:etapas,datasets:[{data:etapas.map(e=>db.crm.filter(r=>r.etapa===e).length),backgroundColor:["#4d4d4d","#808080","#b3b3b3",fg],borderColor:bg,borderWidth:2}]},
+    {cutout:"55%", animation:{animateRotate:true,animateScale:true,duration:1500}});
+
+  const cidades = {};
+  db.cli.forEach(c=>cidades[c.cidade]=(cidades[c.cidade]||0)+1);
+  cfg("cCidade","bar",{labels:Object.keys(cidades),datasets:[{label:"Clientes",data:Object.values(cidades),backgroundColor:fg}]},
+    {indexAxis:"y", scales:{x:{beginAtZero:true,ticks:{stepSize:1,color:fg}}, y:{ticks:{color:fg}}}});
+}
+function contar(id, alvo, fmt){
+  const el = document.getElementById(id);
+  const dur = 1100, t0 = performance.now();
+  const step = t => {
+    const p = Math.min((t-t0)/dur,1), e = 1-Math.pow(1-p,3);
+    el.textContent = fmt(alvo*e);
+    if(p<1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+["rec","pag","crm","cur","forn","cli"].forEach(render);
+animarPainel();
+</script>
+</body>
+</html>
